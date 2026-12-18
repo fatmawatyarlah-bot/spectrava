@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SPECTRAVA 3.0 — Gelombang Cahaya</title>
+<title>SPECTRAVA 3.1 — Gelombang Cahaya</title>
 <meta name="claude:search" content="Ruang belajar fisika digital tentang gelombang cahaya dengan akun siswa dan guru. Siswa membaca 30 subbab dalam 6 bab berisi teks, gambar, animasi, simulasi, video, tabel, grafik, dan persamaan, melacak progres, dan mengerjakan room soal. Guru melihat ringkasan, aktivitas siswa, materi, membuat room soal, serta memeriksa jawaban dan nilai. Tampilan terang bernuansa biru dengan ilustrasi prisma dan spektrum, mirip LMS sekolah.">
 <meta name="theme-color" content="#eaf2ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,7 +65,7 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
 <div id="root">
 <section class="login" id="loginView">
   <div class="lhero">
-<header><svg width="43" height="40" viewBox="0 0 44 40" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M3 35L21 4 39 35Z" stroke="white"></path><path d="M0 23H28L44 17M28 23H44M28 23L44 29" stroke="#f4c878"></path></svg>SPECTRAVA <span style="font:600 13px system-ui;color:#f4c878;letter-spacing:0">v3.0</span></header>
+<header><svg width="43" height="40" viewBox="0 0 44 40" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M3 35L21 4 39 35Z" stroke="white"></path><path d="M0 23H28L44 17M28 23H44M28 23L44 29" stroke="#f4c878"></path></svg>SPECTRAVA <span style="font:600 13px system-ui;color:#f4c878;letter-spacing:0">v3.1</span></header>
 <article><small>Fisika · Gelombang cahaya</small><h1>Belajar cahaya<br>jadi lebih <em>terang.</em></h1><p>Jelajahi sifat cahaya dan penerapannya dalam kehidupan sehari-hari lewat animasi dan simulasi interaktif.</p></article>
 <svg id="scene" viewBox="0 0 800 395" role="img" aria-label="Prisma kaca menguraikan cahaya putih menjadi spektrum warna">
 <defs>
@@ -512,14 +512,30 @@ function bindCloud(){
 }
 function syncLabel(msg){if(cloud){cloud.status=msg;const v=$('#syncLabel');if(v)v.textContent=msg}}
 function failCloud(e){syncLabel('Gagal sinkron • '+cloudError(e));toast('Periksa koneksi dan aturan Firebase')}
+function publicRoom(r){
+ return {...r,showKey:false,qs:r.qs.map(({key,rub,...q})=>q)};
+}
+async function installPractice(cls,restore=false){
+ const r=seed()[0],privateDoc=cls.collection('keys').doc(r.id),studentDoc=cls.collection('rooms').doc(r.id);
+ r.desc='Latihan gelombang cahaya · 8 pilihan ganda dan 2 uraian · 25 menit.';
+ return db.runTransaction(async tx=>{
+  const saved=await tx.get(privateDoc);
+  if(saved.exists&&!(restore&&saved.data().removed===true))return;
+  const visible=await tx.get(studentDoc);
+  if(visible.exists)throw Error('Room latihan sudah ada. Data tidak diubah.');
+  tx.set(privateDoc,r);tx.set(studentDoc,publicRoom(r));
+ });
+}
 async function connectClass(id,p){
  const cls=db.collection('classes').doc(p.code),get=q=>q.get({source:'server'}),teacher=p.role==='guru';
  const title=(await get(cls)).data().title;
+ let practiceError='';
+ if(teacher){try{await installPractice(cls)}catch(e){practiceError=cloudError(e)}}
  const members=cls.collection('members'),member=members.doc(id),notes=cls.collection('notes').doc(id);
  const roomQ=teacher?cls.collection('keys'):cls.collection('rooms').where('open','==',true);
  const tries=cls.collection('attempts'),tryQ=teacher?tries:tries.where('uid','==',id);
  const [m,r,t,n]=await Promise.all([get(teacher?members:member),get(roomQ),get(tryQ),teacher?null:get(notes)]);
- const ctx=cloud={id,title,cls,member,notes,tries,teacher,code:p.code,stop:[],attempts:[],pending:new Map(),status:'Terhubung',local:{users,rooms,subs}};
+ const ctx=cloud={id,title,cls,member,notes,tries,teacher,code:p.code,stop:[],attempts:[],pending:new Map(),status:practiceError?'Latihan belum dimuat. '+practiceError:'Terhubung',local:{users,rooms,subs}};
  users=Object.create(null);subs=[];rooms=[];
  me={...p,id,kelas:title,done:{},seen:{},notes:n?.data()?.notes||{},drafts:{},ends:{},labs:{}};
  const student=d=>{const x=d.data();return {name:x.name,absen:x.absen,kelas:title,id:d.id,role:'siswa',last:x.last||0,done:x.done||{},seen:x.seen||{},labs:x.labs||{}}};
@@ -569,8 +585,8 @@ function syncStudent(){
 }
 async function publishRoom(r,drop=false){
  const {cls}=cloud,a=cls.collection('keys').doc(r.id),b=cls.collection('rooms').doc(r.id),batch=db.batch();
- if(drop){batch.delete(a);batch.delete(b)}else{
- batch.set(a,r);batch.set(b,{...r,showKey:false,qs:r.qs.map(({key,rub,...q})=>q)})}
+ if(drop){if(r.id==='latihan-cahaya')batch.set(a,{removed:true});else batch.delete(a);batch.delete(b)}else{
+ batch.set(a,r);batch.set(b,publicRoom(r))}
  await batch.commit();
 }
 async function startCloud(r,button){
@@ -911,7 +927,7 @@ let ed=null;
 function vGRoom(){
   if(ed)return vEditor();
   return `${crumb([['Dashboard','guru-ringkasan'],['Room soal']])}<h1 class="ph1">Room soal</h1><p class="lead">Buat, ubah, buka, atau tutup room soal untuk siswa.</p>
-  <div class="endbar" style="margin:0 0 16px"><span></span><button class="btn pri" id="newR">+ Buat room soal</button></div>
+  <div class="endbar" style="margin:0 0 16px"><span>${cloud&&!rooms.some(r=>r.id==='latihan-cahaya')?'<button class="btn" id="restorePractice">Pulihkan soal bawaan</button>':''}</span><button class="btn pri" id="newR">+ Buat room soal</button></div>
   <div class="g2">${rooms.map(r=>`<div class="card" style="box-shadow:none;display:grid;gap:8px"><span class="k eyebrow">${r.open?'● DIBUKA UNTUK SISWA':'○ DITUTUP'}</span><strong style="font-family:var(--hd);font-size:20px">${esc(r.title)}</strong><span class="mute" style="font-size:14px">${r.qs.length} soal · ${r.qs.filter(q=>q.type==='pg').length} PG · ${r.qs.filter(q=>q.type!=='pg').length} uraian · ${r.qs.reduce((a,q)=>a+(+q.pts||0),0)} poin · ${subs.filter(s=>s.room===r.id).length} jawaban</span>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm" data-e="${r.id}">Edit</button><a class="btn sm" href="#soal-${r.id}">Pratinjau</a><button class="btn sm" data-o="${r.id}">${r.open?'Tutup':'Buka'}</button><button class="btn sm danger" data-x="${r.id}">Hapus</button></div></div>`).join('')||'<div class="card">Belum ada room soal.</div>'}</div>${foot()}`;
 }
@@ -929,6 +945,8 @@ function vEditor(){
 }
 function bindGRoom(){
   if(!ed){
+    const restore=$('#restorePractice');
+    if(restore)restore.onclick=async()=>{restore.disabled=true;try{await installPractice(cloud.cls,true);toast('Latihan tersedia')}catch(e){restore.disabled=false;failCloud(e)}};
     $('#newR').onclick=()=>{ed={isNew:true,id:'room-'+uid(),title:'',desc:'',instr:['Bacalah setiap soal dengan teliti.','Kerjakan semua soal sebelum mengumpulkan.'],open:true,showKey:true,qs:[{id:uid(),type:'pg',pts:10,text:'',opts:['','','',''],key:0}]};route(true)};
     $$('[data-e]').forEach(b=>b.onclick=()=>{ed=JSON.parse(JSON.stringify(rooms.find(r=>r.id===b.dataset.e)));route(true)});
     $$('[data-o]').forEach(b=>b.onclick=()=>{const r=rooms.find(r=>r.id===b.dataset.o);if(cloud){publishRoom({...r,open:!r.open}).catch(failCloud);return}r.open=!r.open;save();route(true);toast(r.open?'Room dibuka':'Room ditutup')});
