@@ -32,7 +32,14 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>[hidden]{display:none!important}#newProfile:not([hidden]){display:grid;gap:12px}#online{gap:12px}summary{cursor:pointer}</style></head>
+<style>[hidden]{display:none!important}#newProfile:not([hidden]){display:grid;gap:12px}#online{gap:12px}summary{cursor:pointer}</style><style>
+#online [hidden]{display:none!important}
+#online .eye32{position:absolute;right:3px;top:0;height:100%;width:44px;display:grid;place-items:center}
+#online .eye32,#online .link32{background:none;border:none;color:#405d91;cursor:pointer;font-size:14px;font-weight:650}
+.eye32[aria-pressed=false] .slash{display:none}
+#forgot32{justify-self:end}#online .link32:hover{text-decoration:underline}
+#newProfile:not([hidden]){display:grid;gap:14px}
+</style></head>
 <body>
 
 <style>
@@ -65,7 +72,7 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
 <div id="root">
 <section class="login" id="loginView">
   <div class="lhero">
-<header><svg width="43" height="40" viewBox="0 0 44 40" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M3 35L21 4 39 35Z" stroke="white"></path><path d="M0 23H28L44 17M28 23H44M28 23L44 29" stroke="#f4c878"></path></svg>SPECTRAVA <span style="font:600 13px system-ui;color:#f4c878;letter-spacing:0">v3.1</span></header>
+<header><svg width="43" height="40" viewBox="0 0 44 40" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M3 35L21 4 39 35Z" stroke="white"></path><path d="M0 23H28L44 17M28 23H44M28 23L44 29" stroke="#f4c878"></path></svg>SPECTRAVA <span style="font:600 13px system-ui;color:#f4c878;letter-spacing:0">v3.2</span></header>
 <article><small>Fisika · Gelombang cahaya</small><h1>Belajar cahaya<br>jadi lebih <em>terang.</em></h1><p>Jelajahi sifat cahaya dan penerapannya dalam kehidupan sehari-hari lewat animasi dan simulasi interaktif.</p></article>
 <svg id="scene" viewBox="0 0 800 395" role="img" aria-label="Prisma kaca menguraikan cahaya putih menjadi spektrum warna">
 <defs>
@@ -90,8 +97,7 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
     <div class="seg" role="group" aria-label="Masuk sebagai"><button id="tS" aria-pressed="true">Siswa</button><button id="tG" aria-pressed="false">Guru</button></div>
     <form class="lform" id="online">
 <label class="f">Email<input id="mail" type="email" autocomplete="username" required></label>
-<label class="f">Kata sandi<input id="pass" type="password" autocomplete="current-password" required minlength="6"></label>
-<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" style="width:18px;min-height:18px" id="register">Daftar akun baru</label>
+<div class="f" id="passBlock"><label for="pass">Kata sandi</label><div style="position:relative"><input style="width:100%;padding-right:50px" id="pass" type="password" autocomplete="current-password" required><button class="eye32" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div></div><div class="f" id="confirm32Block"><label for="confirm32">Konfirmasi kata sandi</label><div style="position:relative"><input style="width:100%;padding-right:50px" id="confirm32" type="password" autocomplete="current-password" required><button class="eye32" type="button" aria-label="Tampilkan konfirmasi kata sandi" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div></div><button type="button" class="link32" id="forgot32">Lupa kata sandi?</button>
 <div id="newProfile" hidden>
 <label class="f">Nama lengkap<input id="cloudName" maxlength="70"></label>
 <label class="f"><span id="classLabel"></span><input id="joinCode" maxlength="48"></label>
@@ -99,6 +105,7 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
 </div>
 <p class="err" id="cloudErr" role="status"></p>
 <button class="btn pri" id="cloudGo">Masuk</button>
+<button type="button" class="link32" id="switch32"></button>
 <button class="btn soft" id="cloudDemo" type="button">Demo</button>
 <p class="lnote">Kelas daring · Satu kelas per akun. Setelah memuat ulang, masuk kembali untuk melanjutkan.</p></form>
 <form class="lform" id="fS" hidden>
@@ -459,12 +466,36 @@ async function initFirebase(){
 }
 const stamp=()=>firebase.firestore.FieldValue.serverTimestamp();
 function cloudError(e){
- return ({'auth/invalid-credential':'Email atau kata sandi salah.','auth/email-already-in-use':'Email sudah terdaftar. Gunakan Masuk.','permission-denied':'Akses ditolak. Periksa Rules dan keanggotaan kelas.','auth/operation-not-allowed':'Aktifkan Email/Password di Firebase.'})[e.code]||e.message;
+ return ({'auth/invalid-credential':'Email atau kata sandi SPECTRAVA belum cocok. Periksa isian atau pilih Lupa kata sandi.', 'auth/network-request-failed':'Koneksi terputus. Periksa internet dan coba lagi.', 'auth/too-many-requests':'Terlalu banyak percobaan. Tunggu beberapa saat sebelum mencoba lagi.', 'auth/weak-password':'Gunakan minimal 6 karakter untuk kata sandi.', 'auth/invalid-email':'Periksa format email.', 'auth/user-disabled':'Akun dinonaktifkan. Hubungi pengelola.','auth/email-already-in-use':'Email sudah terdaftar. Gunakan Masuk.','permission-denied':'Akses ditolak. Periksa Rules dan keanggotaan kelas.','auth/operation-not-allowed':'Aktifkan Email/Password di Firebase.'})[e.code]||e.message;
 }
 function bindCloud(){
- const form=$('#online'),reg=$('#register'),err=$('#cloudErr');
+ const form=$('#online'),err=$('#cloudErr'),pass=$('#pass'),confirm=$('#confirm32'),mail=$('#mail');
+ let page='login';
+ const eyes=$$('#online .eye32');
+ function conceal(){
+ for(const eye of eyes){eye.previousElementSibling.type='password';eye.setAttribute('aria-pressed','false')}
+ }
+ for(const eye of eyes)eye.onclick=()=>{
+ const input=eye.previousElementSibling,show=input.type==='password';
+ input.type=show?'text':'password';eye.setAttribute('aria-pressed',String(show))
+ };
+ function change(next){
+ page=next;pass.value=confirm.value='';conceal();display()
+ }
+ $('#forgot32').onclick=()=>change('reset');
+ $('#switch32').onclick=()=>change(page==='login'?'signup':'login');
  function display(){
- const signup=reg.checked;
+ const signup=page==='signup'||page==='finish',reset=page==='reset';
+ conceal();
+ $('.lcard h2').textContent=!onlineMode||page==='login'?'Masuk ke ruang belajar':reset?'Atur ulang kata sandi':page==='finish'?'Lengkapi profil':'Daftar akun baru';
+ $('#switch32').textContent=page==='login'?'Belum punya akun? Daftar':'Kembali ke Masuk';
+ $('#forgot32').hidden=page!=='login';
+ $('#passBlock').hidden=reset;pass.required=!reset;
+ pass.autocomplete=page==='signup'?'new-password':'current-password';
+ pass.minLength=page==='signup'?6:1;
+ confirm.autocomplete='new-password';confirm.required=page==='signup';$('#confirm32Block').hidden=!confirm.required;
+ $('#cloudDemo').hidden=page!=='login';
+ err.style.color='';
  form.hidden=!onlineMode;
  $('#fG').hidden=onlineMode||mode!=='guru';$('#fS').hidden=onlineMode||mode!=='siswa';
  $('#localMode').textContent=onlineMode?'Gunakan akun lokal / demo':'Kembali ke kelas daring';
@@ -473,40 +504,49 @@ function bindCloud(){
  $('#joinNo').parentNode.hidden=mode==='guru';$('#joinNo').required=signup&&mode==='siswa';
  $('#joinCode').required=signup;$('#classLabel').textContent=mode==='guru'?'Nama kelas baru':'Kode kelas dari guru';
  $('#joinCode').placeholder=mode==='guru'?'XI MIPA 2':'12 karakter';
- $('#cloudGo').textContent=signup?(mode==='guru'?'Daftar dan buat kelas':'Daftar dan gabung kelas'):'Masuk sebagai '+mode;
+ $('#cloudGo').textContent=reset?'Kirim tautan ke email':page==='finish'?'Simpan profil dan masuk':signup?(mode==='guru'?'Daftar dan buat kelas':'Daftar dan gabung kelas'):'Masuk sebagai '+mode;
  $('#cloudDemo').textContent='Masuk sebagai '+mode+' demo';
  err.textContent='';
  }
  $('#localMode').onclick=()=>{onlineMode=!onlineMode;display()};
  $('#cloudDemo').onclick=()=>mode==='guru'?teacherDemo():$('#demo').click();
  for(const id of ['#tS','#tG'])$(id).addEventListener('click',display);
- reg.onchange=display;display();
+ display();
  form.onsubmit=async e=>{
  e.preventDefault();if(loading)return;
- const role=mode,name=$('#cloudName').value.trim(),title=$('#joinCode').value.trim(),absen=$('#joinNo').value,email=$('#mail').value.trim(),pw=$('#pass').value,signup=reg.checked;
+ const role=mode,name=$('#cloudName').value.trim(),title=$('#joinCode').value.trim(),absen=$('#joinNo').value,email=$('#mail').value.trim(),pw=$('#pass').value,signup=page==='signup'||page==='finish';
+ err.style.color='';
+ if(page==='signup'&&pw!==confirm.value){err.textContent='Konfirmasi kata sandi belum sama.';return}
  const code=role==='guru'?Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase():title.toUpperCase();
  if(signup&&(!name||!title||role==='siswa'&&!/^[A-F0-9]{12}$/.test(code))){err.textContent='Isi nama dan periksa kembali data kelas.';return}
  loading=true;err.textContent='Menghubungkan…';$$('.login button,.login input').forEach(b=>b.disabled=true);
  try{
  await initFirebase();
- let result;
- if(signup){try{result=await auth.createUserWithEmailAndPassword(email,pw)}catch(ex){if(ex.code!=='auth/email-already-in-use')throw ex;result=await auth.signInWithEmailAndPassword(email,pw)}}
- else result=await auth.signInWithEmailAndPassword(email,pw);
+ if(page==='reset'){
+ auth.languageCode='id';
+ try{await auth.sendPasswordResetEmail(email)}catch(e){if(e.code!=='auth/user-not-found')throw e}
+ change('login');err.style.color='#216544';err.textContent='Jika email terdaftar, tautan akan dikirim. Periksa kotak masuk dan folder spam.';return
+ }
+ const result=page==='signup'?await auth.createUserWithEmailAndPassword(email,pw):await auth.signInWithEmailAndPassword(email,pw);
+ conceal();
  const id=result.user.uid,ref=db.collection('profiles').doc(id);
  let profile=(await ref.get({source:'server'})).data();
  if(!profile){
- if(!signup)throw Error('Centang Daftar untuk melengkapi profil memakai email dan kata sandi yang sama.');
+ if(!signup){page='finish';display();throw Error('Akun sudah ada. Lengkapi data kelas untuk melanjutkan.')}
  const cls=db.collection('classes').doc(code);
- if(role==='siswa'&&!(await cls.get({source:'server'})).exists)throw Error('Kode kelas belum ditemukan. Perbaiki kode dan daftar lagi dengan akun yang sama.');
+ if(role==='siswa'&&!(await cls.get({source:'server'})).exists)throw Error('Kode kelas belum ditemukan. Periksa kode dari guru lalu coba lagi.');
  profile={name,role,code};
  const batch=db.batch();batch.set(ref,profile);
  if(role==='guru')batch.set(cls,{owner:id,title});
  else batch.set(cls.collection('members').doc(id),{name,absen});
  await batch.commit();
- }else if(signup)throw Error('Akun sudah terdaftar. Hapus centang Daftar lalu masuk.');
+ }
  if(profile.role!==role)throw Error('Gunakan tab sesuai peran saat mendaftar.');
- await connectClass(id,profile);
- }catch(ex){err.textContent=cloudError(ex);if(auth&&!cloud)await auth.signOut()}
+ await connectClass(id,profile);change("login");form.reset();
+  }catch(ex){
+ if(ex.code==='auth/email-already-in-use')change('login');
+ else if(page==='signup'&&auth?.currentUser){page='finish';display()}
+ err.textContent=cloudError(ex);if(auth&&!cloud)await auth.signOut()}
  finally{loading=false;$$('.login button,.login input').forEach(b=>b.disabled=false)}
  };
 }
