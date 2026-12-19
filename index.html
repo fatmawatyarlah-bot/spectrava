@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SPECTRAVA 3.4 — Gelombang Cahaya</title>
+<title>SPECTRAVA 3.5 — Gelombang Cahaya</title>
 <meta name="claude:search" content="Ruang belajar fisika digital tentang gelombang cahaya dengan akun siswa dan guru. Siswa membaca 30 subbab dalam 6 bab berisi teks, gambar, animasi, simulasi, video, tabel, grafik, dan persamaan, melacak progres, dan mengerjakan room soal. Guru melihat ringkasan, aktivitas siswa, materi, membuat room soal, serta memeriksa jawaban dan nilai. Tampilan terang bernuansa biru dengan ilustrasi prisma dan spektrum, mirip LMS sekolah.">
 <meta name="theme-color" content="#eaf2ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,7 +56,100 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
 @media(prefers-reduced-motion:no-preference){.icon33 svg{transition:transform .25s}.sub33:is(:hover,:focus-visible) svg{transform:scale(1.08)}}
 @media(max-width:600px){.head33 .icon33{width:64px;height:64px;border-radius:19px}}
 </style></head>
-<body>
+<body><style>
+html:has(#help35:modal){overflow:hidden}
+#intro35{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;border:0;background:none;color:#405d91;font:600 14px/1.4 inherit;font-weight:600;min-height:38px;cursor:pointer}
+#intro35:hover{text-decoration:underline}
+#help35{padding:0;border:0;border-radius:24px;width:min(620px,94vw);max-width:94vw;max-height:90dvh;margin:auto;background:#f7f9fc;color:#152b46;box-shadow:0 24px 100px #091d4044;overflow:hidden}
+#help35::backdrop{background:#091c3db0;backdrop-filter:blur(4px)}
+#help35[open]{display:flex;flex-direction:column}
+#help35 header{padding:22px 24px;background:linear-gradient(115deg,#152b46,#486496);color:white;display:flex;align-items:center;justify-content:space-between}
+#help35 small{color:#f4c878;letter-spacing:.16em;font-weight:700;font-size:11px}
+#help35 h2{font-size:clamp(21px,4vw,28px);margin:5px 0 0;color:white;letter-spacing:-.035em}
+#help35 button{cursor:pointer;font-weight:650;min-height:42px;border:0;border-radius:12px}
+#help35 header button{background:#ffffff20;color:white;font-size:25px;min-width:42px}
+#help35 nav{display:flex;gap:5px;padding:5px;background:#e5edf8;margin:16px 22px 4px;border-radius:16px}
+#help35 nav button{flex:1;background:transparent;color:#425b80}
+#help35 nav [aria-pressed=true]{color:#152b46;background:white;box-shadow:0 2px 6px #152b4618}
+#steps35{overflow:auto;overscroll-behavior:contain;padding:12px 22px 24px}
+#steps35 details{background:white;border:1px solid #dce8f5;border-radius:15px;margin:0 0 8px;overflow:hidden}
+#steps35 details[open]{border-color:#9cbce0}
+#steps35 summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;padding:12px 14px;font-size:15px;font-weight:650;line-height:1.4}
+#steps35 summary::-webkit-details-marker{display:none}
+#steps35 summary:after{content:"";margin:0 5px 4px auto;flex:none;width:7px;height:7px;border:solid #526da3;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#steps35 details[open] summary:after{transform:rotate(225deg);margin-bottom:-3px}
+#steps35 svg{flex:none;padding:7px;background:#edf3fb;color:#405d91;border-radius:10px}
+#steps35 details[open] svg{background:#152b46;color:#f4c878}
+#steps35 p{margin:0;padding:0 24px 17px 59px;color:#435878;font-size:15px;line-height:1.65;text-align:left}
+#steps35 h3{font-size:18px;margin:24px 0 12px}
+#help35 :focus-visible{outline:3px solid #e6ab40;outline-offset:-3px}
+@media(max-width:520px){#steps35{padding:10px 12px 16px}#help35 header{padding:16px}#help35 nav{margin:12px 12px 0}#steps35 p{padding:0 16px 16px}#steps35 summary{font-size:14px;padding:10px;gap:8px}}
+</style>
+<dialog id="help35" aria-labelledby="helpTitle35">
+<header><div><small>SPECTRAVA</small><h2 id="helpTitle35">Petunjuk Penggunaan</h2></div><button type="button" aria-label="Tutup petunjuk" autofocus>×</button></header>
+<nav aria-label="Pilih panduan"><button data-view="siswa">Siswa</button><button data-view="guru">Guru</button><button data-view="faq">FAQ</button></nav>
+<div id="steps35"></div></dialog>
+<script>
+(()=>{
+const box=document.getElementById('help35'),area=document.getElementById('steps35');
+const paths={
+user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2',
+code:'M5 8h16M3 16h16M10 3L6 21M18 3l-4 18',
+book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+lab:'M8 3h8M10 3v7L4 20h16l-6-10V3M8 14h8',
+chart:'M3 3v18h18M7 15l4-5 4 2 6-8',
+check:'M21 12a9 9 0 1 1-9-9M8 11l4 4 9-11',
+clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
+note:'M4 4h16v13h-9l-5 4v-4H4zM8 9h8M8 13h5',
+key:'M14 14a6 6 0 1 0-4-4L3 17v4h4v-3h3v-2zM16 8h.1',
+edit:'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
+faq:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17h.1'};
+const reset=['key','Atur ulang kata sandi','Di halaman masuk, pilih <b>Lupa kata sandi?</b> Masukkan email akun SPECTRAVA dan tekan <b>Kirim tautan ke email</b>. Buka tautan di kotak masuk atau spam, buat kata sandi baru, lalu masuk kembali.'];
+const data={
+siswa:[
+['user','Buat akun siswa','Siapkan kode kelas dari guru. Pilih <b>Siswa</b>, lalu <b>Belum punya akun? Daftar</b>. Isi email, kata sandi minimal 6 karakter, konfirmasi kata sandi dan nama lengkap. Jika sudah punya akun, langsung masuk.'],
+['code','Gabung ke kelas','Pada formulir pendaftaran, masukkan kode 12 karakter dari guru dan nomor absen. Tekan <b>Daftar dan gabung kelas</b>. Cek nama kelas di atas Beranda sebelum mulai belajar.'],
+['book','Pilih materi dan topik','Di <b>Beranda</b>, pilih kartu Sub-BAB lalu buka topik yang ingin dipelajari. Di ponsel, ketuk ☰ untuk membuka daftar isi.'],
+['lab','Jalankan simulasi','Cari bagian <b>Ayo Bereksperimen</b>. Tekan <b>Buka simulasi</b> jika tersedia. Ikuti pengaturan awal, ubah satu besaran setiap kali mencoba, lalu catat hasilnya. Kembali ke tab SPECTRAVA.'],
+['chart','Isi tabel, grafik, dan analisis','Isi satu baris untuk setiap percobaan sesuai satuan pada judul kolom. Di <b>Buat grafik</b>, pilih besaran yang diubah untuk sumbu X dan hasil pengukuran untuk Y. Gunakan pola titik dan perhitunganmu untuk menjelaskan hubungan keduanya.'],
+['check','Tandai topik selesai','Tekan <b>Tandai selesai</b> di akhir topik. Cek perubahan jumlah topik dan persentase pada kartu di Beranda. Pilih <b>Tandai belum selesai</b> jika ingin mengulang.'],
+['clock','Kerjakan soal selama 25 menit','Buka <b>Beranda → Soal dan evaluasi</b>, pilih room, lalu tekan <b>Mulai mengerjakan</b> saat siap. Waktu tetap berjalan saat kamu berpindah halaman. Periksa jawaban dan tekan <b>Kumpulkan</b>. Saat waktu habis, sistem mengumpulkan jawaban yang sudah terisi.'],
+['note','Lihat hasil evaluasi','Buka lagi room yang sudah dikumpulkan. Periksa skor dan umpan balik yang tersedia. Nilai uraian mungkin masih menunggu pemeriksaan guru.'],reset],
+guru:[
+['user','Buat akun dan kelas','Pilih <b>Guru → Belum punya akun? Daftar</b>. Isi email, kata sandi minimal 6 karakter, konfirmasi, nama lengkap dan nama kelas. Tekan <b>Daftar dan buat kelas</b>. Untuk kelas yang sudah ada, masuk dengan akun guru yang sama.'],
+['code','Bagikan kode kelas','Di bagian atas <b>Ringkasan</b>, salin kode kelas 12 karakter. Bagikan hanya kepada siswa kelas tersebut. Minta mereka memasukkan kode saat mendaftar sebagai siswa.'],
+['book','Tinjau materi','Buka <b>Materi pembelajaran</b>. Pilih Sub-BAB dan topik untuk meninjau bacaan, simulasi, serta arahan eksperimen sebelum mengajar.'],
+['chart','Pantau aktivitas dan progres','Lihat jumlah siswa dan rata-rata progres di <b>Ringkasan</b>. Buka <b>Aktivitas siswa</b> untuk memeriksa perkembangan tiap siswa dan menentukan topik yang perlu dibahas lagi.'],
+['edit','Buat atau edit soal','Di <b>Room soal</b>, pilih <b>+ Buat room soal</b> atau <b>Edit</b> pada room yang ada. Isi judul, pertanyaan dan poin. Tentukan kunci pilihan ganda atau rubrik uraian. Tekan <b>Simpan room</b>.'],
+['clock','Atur akses latihan','Gunakan <b>Pratinjau</b> untuk memeriksa soal. Tekan <b>Buka</b> agar siswa bisa mengaksesnya. Jika tombol bertuliskan <b>Tutup</b>, room sudah terbuka. Beri tahu siswa bahwa waktu 25 menit dimulai saat masing-masing memulai pengerjaan.'],
+['check','Periksa jawaban siswa','Buka <b>Jawaban &amp; nilai</b>. Pilih kiriman siswa pada room yang sesuai. Tinjau pilihan jawaban dan bandingkan uraian dengan rubrik.'],
+['note','Simpan nilai dan umpan balik','Masukkan skor sesuai batas poin tiap soal. Tulis masukan spesifik tentang jawaban siswa, lalu tekan <b>Simpan nilai</b>. Biarkan room terbuka agar siswa dapat melihat hasilnya.'],reset],
+faq:[
+['faq','Apa bedanya akun daring dan demo?','Gunakan akun daring untuk bergabung dengan kelas guru dan mengirim jawaban. Demo dipakai untuk mencoba fitur di perangkat ini. Aktivitas demo tidak masuk ke kelas daring.'],
+['faq','Mengapa email saya sudah terdaftar?','Pilih Masuk dengan peran saat pertama kali mendaftar. Gunakan kata sandi SPECTRAVA. Jika profil belum lengkap, lanjutkan pengisian data kelas setelah masuk. Gunakan email berbeda untuk akun lain.'],
+['faq','Mengapa kode kelas ditolak?','Periksa kembali 12 karakter kode bersama guru. Kode hanya berisi angka 0–9 dan huruf A–F. Jika akun sudah dibuat, masuk kembali untuk melengkapi profil.'],
+['faq','Mengapa soal belum muncul?','Pastikan guru dan siswa memakai kelas daring yang sama. Guru dapat memeriksa status di <b>Room soal</b>. Jika latihan bawaan terhapus, pilih <b>Pulihkan soal bawaan</b> bila tersedia.'],
+['faq','Mengapa grafik masih kosong?','Isi beberapa baris dengan pasangan nilai angka untuk kolom X dan Y. Periksa kembali pilihan sumbu. Ikuti satuan pada tabel dan hindari memasukkan teks satuan ke kolom angka.'],
+['faq','Apakah membuka panduan menghentikan waktu?','Tidak. Jika latihan sudah dimulai, penghitung waktu terus berjalan. Tutup panduan dengan tombol × untuk melanjutkan tanpa memuat ulang halaman.'],
+['faq','Bagaimana jika email pemulihan belum datang?','Cek ejaan email dan folder spam. Pastikan email itu dipakai untuk akun daring. Tunggu beberapa menit sebelum mencoba kembali. Jangan bagikan tautan pemulihan atau kata sandi.']
+]};
+function render(role){
+box.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===role));
+function list(items,num){return items.map(([icon,title,body],i)=>`<details ${num&&!i?'open':''}><summary><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[icon]}"/></svg><span>${num?(i+1)+'. ':''}${title}</span></summary><p>${body}</p></details>`).join('')}
+area.innerHTML=(role==='faq'?'':list(data[role],true))+'<h3>Pertanyaan yang sering diajukan</h3>'+list(data.faq,false);
+area.scrollTop=0;
+}
+box.querySelector('header button').onclick=()=>box.close();
+box.querySelector('nav').onclick=e=>{if(e.target.dataset.view)render(e.target.dataset.view)};
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-guide35]');
+if(!b)return;
+render(b.dataset.guide35||(document.getElementById('tG')?.getAttribute('aria-pressed')==='true'?'guru':'siswa'));
+box.showModal();
+});
+})();
+</script>
+
 
 <style>
 .login{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,440px);gap:48px;align-items:center;padding:28px clamp(20px,5vw,72px);background:radial-gradient(60% 70% at 100% 0%,light-dark(#dce8f5,#16295a) 0%,transparent 70%),linear-gradient(light-dark(#f7faff,#0a1224),var(--bg));position:relative}
@@ -88,7 +181,7 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
 <div id="root">
 <section class="login" id="loginView">
   <div class="lhero">
-<header><svg width="43" height="40" viewBox="0 0 44 40" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M3 35L21 4 39 35Z" stroke="white"></path><path d="M0 23H28L44 17M28 23H44M28 23L44 29" stroke="#f4c878"></path></svg>SPECTRAVA <span style="font:600 13px system-ui;color:#f4c878;letter-spacing:0">v3.4</span></header>
+<header><svg width="43" height="40" viewBox="0 0 44 40" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M3 35L21 4 39 35Z" stroke="white"></path><path d="M0 23H28L44 17M28 23H44M28 23L44 29" stroke="#f4c878"></path></svg>SPECTRAVA <span style="font:600 13px system-ui;color:#f4c878;letter-spacing:0">v3.5</span></header>
 <article><small>Fisika · Gelombang cahaya</small><h1>Belajar cahaya<br>jadi lebih <em>terang.</em></h1><p>Jelajahi sifat cahaya dan penerapannya dalam kehidupan sehari-hari lewat animasi dan simulasi interaktif.</p></article>
 <svg id="scene" viewBox="0 0 800 395" role="img" aria-label="Prisma kaca menguraikan cahaya putih menjadi spektrum warna">
 <defs>
@@ -110,7 +203,7 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
     <div class="c eyebrow">Ruang belajar fisika · Gelombang cahaya</div>
     <h2>Masuk ke ruang belajar</h2>
     <p class="c mute" style="margin:0">Pilih peranmu untuk melanjutkan.</p>
-    <div class="seg" role="group" aria-label="Masuk sebagai"><button id="tS" aria-pressed="true">Siswa</button><button id="tG" aria-pressed="false">Guru</button></div>
+    <button type="button" data-guide35 id="intro35"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v2"/></svg>Petunjuk Penggunaan</button><div class="seg" role="group" aria-label="Masuk sebagai"><button id="tS" aria-pressed="true">Siswa</button><button id="tG" aria-pressed="false">Guru</button></div>
     <form class="lform" id="online">
 <label class="f">Email<input id="mail" type="email" autocomplete="username" required></label>
 <div class="f" id="passBlock"><label for="pass">Kata sandi</label><div style="position:relative"><input style="width:100%;padding-right:50px" id="pass" type="password" autocomplete="current-password" required><button class="eye32" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div></div><div class="f" id="confirm32Block"><label for="confirm32">Konfirmasi kata sandi</label><div style="position:relative"><input style="width:100%;padding-right:50px" id="confirm32" type="password" autocomplete="current-password" required><button class="eye32" type="button" aria-label="Tampilkan konfirmasi kata sandi" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3L21 21"/></svg></button></div></div><button type="button" class="link32" id="forgot32">Lupa kata sandi?</button>
@@ -780,6 +873,7 @@ function side(cur){
   const soal=`<h5>SOAL &amp; EVALUASI</h5>`+(rooms.filter(r=>g||r.open).map((r,i)=>`<a class="nv ${cur==='soal-'+r.id?'on':''}" href="#soal-${r.id}"><span class="n">${i+1}</span><span>${esc(r.title)}</span></a>`).join('')||'<p class="mute" style="font-size:13px;margin:4px 10px">Belum ada room soal.</p>');
   const gnav=g?`<h5>DASHBOARD GURU</h5>`+[['guru-ringkasan','◧','Ringkasan'],['guru-aktivitas','◷','Aktivitas siswa'],['guru-materi','▤','Materi pembelajaran'],['guru-room','✎','Room soal'],['guru-nilai','✓','Jawaban & nilai']].map(([h,ic,t])=>`<a class="nv ${cur===h?'on':''}" href="#${h}"><span class="n">${ic}</span><span>${t}</span></a>`).join(''):'';
   $('#side').innerHTML=(g?gnav:`<h5>DAFTAR ISI</h5><a class="nv ${cur==='beranda'?'on':''}" href="#beranda"><span class="n">⌂</span><span>Beranda</span></a>`)+mat+soal+`<div class="sfoot">${g?`${L().length} topik · ${rooms.length} room soal`:`${done} dari ${L().length} topik dipelajari`}</div>`;
+  $('#side a.nv').insertAdjacentHTML('afterend',`<button type="button" class="nv" data-guide35="${g?'guru':'siswa'}"><span class="n" aria-hidden="true">?</span><span>Petunjuk Penggunaan</span></button>`);
   $('#tprog').innerHTML=g?`<span>Mode guru</span>`:`<span>Progres materi ${pct(me)}%</span><div class="bar"><i style="width:${pct(me)}%"></i></div>`;
 }
 const cap=s=>s.toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()).replace(/\bDan\b/g,'dan');
